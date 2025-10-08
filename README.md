@@ -1,322 +1,186 @@
-# particles_filter_simulator
+# Particles Filter Simulator
 
 ![Simulator sample](./imgs/p_filter_simulator-v1-full-800.gif)
 
+## Installation Setup
 
-## if not already installed
-### Create Virtual Env 
-- Create a virtual env at the repository root
-    ```
-        python -m venv venv-p-filter
-    ```
-- Switch to virtual env
-    ```
-        source ./venv-p-filter/bin/activate      
-    ```
-- Note: To go back to host env simply execute command   below:
-    ```
-       deactivate 
-    ```
-- Install needed packages
-    ```
-        pip install setuptools Cython
-    ```
-- Need to get the ranglibc installed to work
-    ```
-        git clone https://gitlab.inria.fr/socialnav/multisoc/range_libc.git
-        cd range_libc
+### Create Virtual Environment
+
+1. Create a virtual environment at the repository root:
+
+    ```bash
+    python -m venv venv-p-filter
     ```
 
-    ```
-        cd pywrapper
-        python -m pip install .
-    ```
-- Go back to the roos
-    ```
-        cd ../..
-    ```
-- Clone the current repo.
-    ```
-        git clone https://gitlab.com/js-ros-training/particles_filter_simulator_student.git
-        cd articles_filter_simulator_student
-    ```
-- Install other requirements
-    ```
-        pip install -r requirements.txt
+2. Activate the virtual environment:
+
+    ```bash
+    source ./venv-p-filter/bin/activate
     ```
 
+    > **Note:** To return to the host environment, simply execute: `deactivate`
 
+3. Install required packages:
 
+    ```bash
+    pip install setuptools Cython
+    ```
 
+4. Install RangLibC (required dependency):
 
+    ```bash
+    git clone https://gitlab.inria.fr/socialnav/multisoc/range_libc.git
+    cd range_libc
+    ```
+
+    ```bash
+    cd pywrapper
+    python -m pip install .
+    ```
+
+5. Return to the root directory:
+
+    ```bash
+    cd ../..
+    ```
+
+6. Clone the current repository:
+
+    ```bash
+    git clone https://gitlab.com/js-ros-training/particles_filter_simulator_student.git
+    cd particles_filter_simulator_student
+    ```
+
+7. Install remaining requirements:
+
+    ```bash
+    pip install -r requirements.txt
+    ```
 
 ## How to Start
-- Start the simulation in simple mode
-    ```
-        python simulator.py --simple
-    ```
 
-- Start the simulation in normal mode mode
-    ```
-        python simulator.py
+- Start the simulation in simple mode:
+
+    ```bash
+    python simulator.py --simple
     ```
 
-## Simulator commands
-- On the simulator left click on a point to ask the robot to move (bicycle model)
-- Right Click to stop the order
+- Start the simulation in normal mode:
 
-## Program Behavior
-
-![Program Behavior](./imgs/simulator-workflow.svg)
-
-
-## The job to do
-
-### Simple mode
-- Start the simulation in simple mode
-    ```
-        python simulator.py --simple
-    ```
-- here the simulator fixes the y of the robot
-
-- Create first particles set, modify the `particles_filter.py` file function:
-
-    ```python
-        def getRandParticle(self,nbr: int, min_x:int , max_x:int , min_y: int , max_y: int, max_theta:float= np.pi*2):
-        """ Generate random particles
-
-        Parameters
-		----------
-        - nb: int: number of particles
-        - min_x: int :min x value
-        - min_y: int :min y value
-        - max_x: int :max x value
-        - max_y: int :max y value
-        - max_theta: float: max theta value
-
-        Returns:
-        - particles_list: T.List[Particle]: list of new generated particles
-        """
-        particles_list = []
-
-        #########################
-        #      WORK  TODO       #
-        #########################
-        #                       #
-        #                       #
-        #                       #
-        #                       #
-        #########################
-        
-        # keep this for display
-        w_list=np.zeros((nbr))
-        w_list=w_list+1 / float(nbr)
-        self.weight_list = np.asarray(w_list)
-        return particles_list
-
+    ```bash
+    python simulator.py
     ```
 
-- Compute particles weights, modify the `particles_filter.py` file function:
-    ```python
-    def weighting_particles_list(self,robot:Robot):
-        """ Evaluate each particle in self.particles_list according their ranges perception
-        p.ranges hold the distance to obstacles. Each range represents a distance between the current particle p to an obstacle given an angle
-        p.ranges and robot.ranges are order in the same way. Meaning that p.ranges[0] and robot.ranges[0] represent the perception from the same angle
+# Simple Mode
 
-        Parameters
-		----------
-        - robot: Robot: Robot , ranges is used to evaluate each particle (robot.ranges)
+## Environment Parameter Influences
 
-        Results
-		----------
-        - Each particle weight (p.weight) belonging to self.particles_list is set
-        """
+### Classic Parameters
 
+![Classic](video/gif/classic.gif)
 
-        #########################
-        #      WORK  TODO       #
-        #########################
-        #                       #
-        #                       #
-        #                       #
-        #                       #
-        #########################
-        
-        # keep this for display
-        # p_weight_max is the maximum weight computed for all particles
-        # weight_list holds weight of particle following the same order than self.particles_list
-        p_weight_max =0
-        weight_list=[]
+Standard simulation with default parameters.
 
-        #########################
-        #      WORK  TODO       #
-        #########################
-        #                       #
-        #                       #
-        #                       #
-        #                       #
-        #########################
-        self.p_weight_max = p_weight_max
-        self.weight_list = weight_list
+### Increased Array Count and Particles
 
-        return weight_list, p_weight_max
-    ```
+![Everything](video/gif/everythong.gif)
 
-    - Resample particles, 
-        - modify the `particles_filter.py` file function:
+**Effect:** Decreases time to locate the robot and increases the probability of finding it from the start.
 
-            ```python
-                def resample_particles(self):
+### Increased X Sigma Generation
 
-                """ Create a new generation of particles based on the weight and pose of the ancestors.
+![Sigma X](video/gif/sigma_X.gif)
 
-                Results
-	        	----------
-                - self.particles_list receives the new generation of particles
-                """
+**Effect:** Particles explore more along the X-axis, making it easier to find the target. However, if sigma is too high, precision decreases once the target is found.
 
-                new_particles_list =[]
-                
-                
-                #########################
-                #      WORK  TODO       #
-                #########################
-                #                       #
-                #                       #
-                #                       #
-                #                       #
-                #########################
+### Increased Y Sigma Generation
 
-                # Tips do not forget to use self.weight_list for new particles generation creation
-                #       complete Particle, generate_new_coord_theta function and use it here like p.generate_new_coord_theta(p.x,p.y,p.theta) 
+![Sigma Y](video/gif/sigma_Y.gif)
 
-                self.particles_list = new_particles_list
-            ```
+**Effect:** Similar to X sigma. In this specific case, it's not particularly useful since movement is primarily along the X-axis.
 
-        - modify `particles.py` file function:
-            ```python
-                def generate_new_coord_theta(self,x:int,y:int,theta:float):
-                """ Generate new pose (x,y,theta) of the current particle around (exploration) the given pose
-                Parameters
-		        ----------
-                - x: int: x base
-                - y: int : y base
-                - theta: float :theta base
-                """
-                
-                #########################
-                #      WORK  TODO       #
-                #########################
-                #                       #
-                #                       #
-                #                       #
-                #                       #
-                #########################
-                # self.x , self.y ,self.theta  are set with new values
+### Increased Theta Sigma Generation
 
-            ```
+![Sigma Theta](video/gif/sigmae_theta.gif)
 
-    - Apply command on particles
-        - In `particles_filter.py`, the function `motion_prediction` call for each particle the method  `model_with_error`:
-        - In the `particle.py` file update the following function:
+**Effect:** Similar to X and Y sigma, but affects robot orientation detection. This is crucial for distinguishing particles at the same location but with different orientations.
 
-        ```python
-        def model_with_error(self, throttle, guidon):
-            """ Apply given motion command plus error
+## Weight Model Influences
 
-            Parameters
-	    	----------
-            - throttle: flaot: Velovity
-            - guidon: int :guidon ange
+The first five videos use a Gaussian distribution to evaluate the weight of each array of a particle, then sum them:
 
-            """
-
-            #########################
-            #      WORK  TODO       #
-            #########################
-            #                       #
-            #                       #
-            #                       #
-            #                       #
-            #########################
-
-            # current command + error
-            # Modify the following two commandes
-            throttle_with_error_velocity = throttle
-            guidon_with_error_theta = guidon
-
-            # keep the command below for applying the new commmand to the current particle
-            self.model(throttle_with_error_velocity,guidon_with_error_theta)
-        ```
-
-### Additional work
-- Influence of environement and different parameters
-    - Generate several test environments (at least 5) and highlight particle filter behaviour of each of them (specify the chosen, weight computation method, motion and observation error model)
-    
-    - Test different weight computation method (at least 2) on these generated environments (specify the chosen motion and observation error model)
-    
-    - Test different motion models (at least 2) error on these generated environments (specify the chosen weight computation method and observation error model)
-
-    - Test the influence of the observation error model on these generated environments (specify the chosen weight computation method and motion error model)
-
-For each analysis, provide a set of screenshots and your associated comments and conclusion
-
-### Expected behavior in simple mode
-   ![Particle Filter Simple mode](./imgs/p-filter-simple-v1.gif)
-
-
-### Standard mode
- - Start the simulateur as follow:
- - Start the simulation in normal mode mode
-    ```
-        python simulator.py
-    ```
-
- - As above update your code to take into account variation on x, y and theta
-    - Update the following functions:
-        - `particles_filter.py` : `getRandParticle`
-        - `particles_filter.py` : `weighting_particles_list`
-        - `particles_filter.py` : `resample_particles`
-        - `particles.py` : `generate_new_coord_theta`
-        - `particles.py` : `model_with_error`
-
-### Expected behavior in standard mode
-   ![Particle Filter Simple mode](./imgs/simulator-sample-v1.gif)
-
-
-## Docker Version
-
-### Docker Installation
-- In the current directory build docker image
-
+```python
+sigma = self.particle_config.RANGE_MEASURE_ERROR_SIGMA
+for p in self.particles_list:
+    weight = 1.0
+    for pr, rr in zip(p.ranges, robot.ranges):
+        # Gaussian likelihood
+        prob = math.exp(-0.5 * ((pr - rr) ** 2) / (sigma ** 2)) / (math.sqrt(2 * math.pi) * sigma)
+        weight *= prob
+    p.weight = weight
 ```
-    docker build -t particles_filter_simulator_student:v1.0 .
+
+### Logarithmic Weight Calculation
+
+![Log](video/gif/log.gif)
+
+Alternative approach using logarithmic equations to calculate weights:
+
+```python
+sigma = self.particle_config.RANGE_MEASURE_ERROR_SIGMA
+for p in self.particles_list:
+    log_weight = 0.0
+    for pr, rr in zip(p.ranges, robot.ranges):
+        diff = pr - rr
+        log_weight += -0.5 * (diff ** 2) / (sigma ** 2)
 ```
-- Run docker container and enable X11 redirection (here linux example)
+
+## Motion Model Error Influences
+
+### Gaussian Noise Model
+
+The previous videos used a motion model error with Gaussian noise:
+
+```python
+# Standard deviation of noise (adjust according to your system)
+sigma_v = self.config.VELOCITY_MEASURE_ERROR_SIGMA     
+sigma_theta = self.config.ROTATION_MEASURE_ERROR_SIGMA 
+
+# Adding Gaussian noise
+throttle_with_error_velocity = throttle + np.random.normal(0, sigma_v)
+guidon_with_error_theta = guidon + np.random.normal(0, sigma_theta)
 ```
-    xhost +
-    docker run -it --rm --name particle_simulator -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix particles_filter_simulator_student:v1.0 /bin/bash
+
+### Proportional Error Model
+
+![Error Model](video/gif/error_model.gif)
+
+In this video, we also used proportional error:
+
+```python
+sigma_v = self.config.VELOCITY_MEASURE_ERROR_SIGMA     
+sigma_theta = self.config.ROTATION_MEASURE_ERROR_SIGMA 
+
+k_v = abs(throttle) * sigma_v + 1e-6
+k_t = abs(guidon) * sigma_theta + 1e-6
+
+throttle_with_error_velocity = throttle + np.random.normal(0, k_v)
+guidon_with_error_theta = guidon + np.random.normal(0, k_t)
 ```
-- For Windows users see X11 with mobaXterm info here https://www.rootisgod.com/2021/Running-Linux-Desktop-Apps-From-a-Docker-Container-on-Windows-with-MobaXterm/ 
+
+**Observation:** Even though some particles find the robot, they exhibit significant movement, and some fail to locate it.
+
+## Observation Model Error Influences
+
+In the weight model, we can observe a sigma parameter with `self.particle_config.RANGE_MEASURE_ERROR_SIGMA`.
+
+This parameter generates error during measurement and directly impacts the weight calculation. Some particles will receive good weights even if they are not optimal.
+
+![Error Sigma](video/gif/error_sigma.gif)
 
 
-### Use Pre-build Docker version
+## Standard Mode
 
-- Run docker container and enable X11 redirection (here linux example)
-```
-    xhost +
-    docker run -it --name particle_simulator -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix registry.gitlab.com/js-ros-training/particles_filter_simulator_student:v1.0 /bin/bash
-```
-- For Windows users see X11 with mobaXterm info here https://www.rootisgod.com/2021/Running-Linux-Desktop-Apps-From-a-Docker-Container-on-Windows-with-MobaXterm/ 
+![Standard](video/gif/standard.gif)
 
-
-### Interacting with container
-
-#### Visual studio code
-
-- Install the Dev Containers extension
-- Go to the Dev Containers extension tab
-- On "Remote Explorer" window, select your container and click on "Attach on current window"
-- Visual Studio Code is now connected to the targeted Container
-- Select the "Explorer" view click to Open Folder
-- Choose the following path `/app/particles_filter_simulator_student/`
+**Observation:** We can see that particles will start to converge to the best particle at the beginning, which is far from optimal. However, with sufficient sigma X/Y/theta values and a bit of luck, they will eventually find the robot!
